@@ -1334,7 +1334,8 @@ function startData(){if(dataStarted){S.loaded=true;return}dataStarted=true;let p
   if(first){first=false;done()}else if(S.loaded&&!(S.edit&&S.view==='restricoes'))render()})};
  S.CT=null;loadCart();sub('restricoes','rawR');sub('devolutivas','rawD');sub('estoque','E');sub('fechamentos','F');sub('pedidos','P');sub('robo','RB');sub('assinatura','AS');sub('recebimentos','RC');sub('emails','EM');
  SB.channel('grt-docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const c=(p.new&&p.new.col)||(p.old&&p.old.col);if(c)later(c);else ['restricoes','devolutivas','estoque','fechamentos','pedidos','robo','assinatura','recebimentos'].forEach(later)}).subscribe()}
-async function startApp(session){try{if(location.protocol.startsWith('http')&&location.pathname==='/login')history.replaceState(null,'','/'+location.hash)}catch(e){}S.me=session.user.id;document.body.classList.remove('auth');if(started)return;started=true;S.loaded=false;header();
+const GRT_BASE=location.pathname.replace(/login\/?$/,'').replace(/[^/]*$/,'');
+async function startApp(session){try{if(location.protocol.startsWith('http')&&location.pathname===GRT_BASE+'login')history.replaceState(null,'',GRT_BASE+location.hash)}catch(e){}S.me=session.user.id;document.body.classList.remove('auth');if(started)return;started=true;S.loaded=false;header();
  await loadProfiles();SB.channel('grt-prof').on('postgres_changes',{event:'*',schema:'public',table:'profiles'},()=>{clearTimeout(TMR._p);TMR._p=setTimeout(loadProfiles,300)}).subscribe();
  if(['pendente','recusado'].includes(S.role)){S.loaded=true;render();return}startData();route()}
 
@@ -1363,7 +1364,7 @@ function authHTML(){const t=AUTH.tab;const m=AUTH.msg?`<div class="amsg ${AUTH.o
  <div class="acenter"><div class="aeq">Equatorial Maranhão</div><div class="aglow">${PHX('phxb',230)}</div><div class="agrt">GRT</div><div class="asub">Gestão de restrições de obras</div><div class="aleste"><i></i>Regional Leste<i></i></div></div>
  <div class="afoot">© ${new Date().getFullYear()} · Uso interno</div></section>
  <section class="aform"><div class="abox">${f}</div></section>`}
-function renderAuth(){try{if(location.protocol.startsWith('http')&&location.pathname!=='/login')history.replaceState(null,'','/login')}catch(e){}document.body.classList.add('auth');$('#authv').innerHTML=authHTML()}
+function renderAuth(){try{if(location.protocol.startsWith('http')&&location.pathname!==GRT_BASE+'login')history.replaceState(null,'',GRT_BASE+'login')}catch(e){}document.body.classList.add('auth');$('#authv').innerHTML=authHTML()}
 const av=$('#authv');
 av.addEventListener('click',e=>{const sh=e.target.closest('[data-show]');if(sh){const i=$('#aPass');i.type=i.type==='password'?'text':'password';sh.textContent=i.type==='password'?'Mostrar':'Ocultar';return}const t=e.target.closest('[data-t]');if(!t)return;e.preventDefault();AUTH.tab=t.dataset.t;AUTH.msg='';renderAuth()});
 av.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id;const v=x=>($('#'+x)?.value||'').trim();const say=(m,ok)=>{AUTH.msg=m;AUTH.ok=!!ok;AUTH.busy=false;renderAuth()};
